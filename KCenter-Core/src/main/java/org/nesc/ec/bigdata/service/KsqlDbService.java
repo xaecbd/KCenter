@@ -4,7 +4,6 @@ package org.nesc.ec.bigdata.service;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.alibaba.fastjson.parser.ParserConfig;
 import org.nesc.ec.bigdata.cache.ConnectCache;
 import org.nesc.ec.bigdata.exception.KSQLException;
 import org.slf4j.Logger;
@@ -33,7 +32,6 @@ public class KsqlDbService {
         try{
             String url = restService.generatorUrl(host,"/ksql");
             ResponseEntity<String> responseEntity = sendRequest(url,HttpMethod.POST,buildQuery(body,true));
-            ParserConfig.getGlobalInstance().setAutoTypeSupport(true);
             List<String> messageArray =  JSON.parseArray(responseEntity.getBody(), String.class);
             if(Objects.nonNull(messageArray) && !CollectionUtils.isEmpty(messageArray)){
                 JSONObject message = JSON.parseObject(messageArray.get(0));
@@ -46,7 +44,6 @@ public class KsqlDbService {
             }
             return "";
         }catch (HttpClientErrorException e){
-            ParserConfig.getGlobalInstance().setAutoTypeSupport(true);
             JSONObject message = JSON.parseObject(e.getResponseBodyAsString());
             LOGGER.error("execute ksql script has error,",e);
             throw  new KSQLException(message.getString("message"));
@@ -57,7 +54,6 @@ public class KsqlDbService {
         try{
             String  query = isKsqlQuery?"/ksql":"/query";
             String url = restService.generatorUrl(host,query);
-            ParserConfig.getGlobalInstance().setAutoTypeSupport(true);
             ResponseEntity<String> responseEntity = sendRequest(url,HttpMethod.POST,buildQuery(body,true));
             return responseEntity.getBody();
         }catch (HttpClientErrorException e){
